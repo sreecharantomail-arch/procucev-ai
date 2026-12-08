@@ -9,6 +9,7 @@ ws_router = APIRouter()
 SAMPLE_RATE = 16000
 BYTES_PER_SAMPLE = 2  # PCM16
 MIN_STEP_BYTES = SAMPLE_RATE * BYTES_PER_SAMPLE * 2  # ~2 seconds of new audio
+LIVE_WINDOW_BYTES = SAMPLE_RATE * BYTES_PER_SAMPLE * 10  # Last 10 seconds for fast live updates
 
 
 @ws_router.websocket("/ws/transcribe")
@@ -105,8 +106,9 @@ async def websocket_transcribe(websocket: WebSocket) -> None:
                     last_processed_len = len(audio_buffer)
                     await websocket.send_json({"type": "status", "status": "processing"})
                     try:
+                        window_bytes = bytes(audio_buffer[-LIVE_WINDOW_BYTES:])
                         result = await speech_service.transcribe_pcm16(
-                            bytes(audio_buffer),
+                            window_bytes,
                             language=language,
                             is_final=False,
                         )
