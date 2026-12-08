@@ -6,8 +6,15 @@ import type {
   TranscriptionListResponse,
 } from "../types/transcription";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-export const WS_BASE = import.meta.env.VITE_WS_BASE_URL || "ws://localhost:8000";
+const DEFAULT_API_BASE = import.meta.env.DEV
+  ? "http://localhost:8000"
+  : "https://voxora-ai-wkl8.onrender.com";
+const DEFAULT_WS_BASE = import.meta.env.DEV
+  ? "ws://localhost:8000"
+  : "wss://voxora-ai-wkl8.onrender.com";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE;
+export const WS_BASE = import.meta.env.VITE_WS_BASE_URL || DEFAULT_WS_BASE;
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
